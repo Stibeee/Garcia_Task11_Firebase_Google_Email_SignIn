@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_crudnote/home_page.dart';
+// main.dart x MyApp() x build
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+import 'package:firebase_crudnote/auth_service.dart';
+import 'package:firebase_crudnote/firebase_options.dart';
+import 'package:firebase_crudnote/home_page.dart';
+import 'package:firebase_crudnote/login.dart';
+import 'package:flutter/material.dart';
 
-void main() async{
+// Run | Debug | Profile
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -14,17 +18,27 @@ void main() async{
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home:HomePage(),
-    );
-  }
-}
+      title: 'Firebase CRUD App',
+      theme: ThemeData(primarySwatch: Colors.teal),
+      home: StreamBuilder(
+        stream: AuthService().userStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ); // Scaffold
+          }
+          if (snapshot.hasData) {
+            return HomePage();
+          } else {
+            return LoginPage();
+          }
+        }, // builder
+      ), // StreamBuilder
+    ); // MaterialApp
+  } // build
+} // MyApp
